@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>iflys next キージェネレーター - raisusoft</title>
+  <link rel="icon" type="image/png" href="top.png">
+<meta name="keywords" content="raisusoft,iflys next,キージェネレーター,ライセンス">
+<meta name="description" content="iflys next 用のライセンスキーを生成・検証するページ">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="outer">
+<header><h1><a href="index.html">raisusoft</a></h1>
+<p>仮想の会社です。プログラミングしています。</p>
+</header>
+<div id="content">
+<div class="inner"><h2>iflys next キージェネレーター</h2>
+<p><code>main.hsp</code> の検証ルールに合う29文字のライセンスキーを生成するで。</p>
+
+<h4>生成されたキー</h4>
+<p>
+  <input id="keyOut" type="text" readonly size="36">
+</p>
+<p>
+  <button id="genBtn" type="button">新規生成</button>
+  <button id="copyBtn" type="button">コピー</button>
+  <button id="verifyBtn" type="button">検証テスト</button>
+  <button id="bulkBtn" type="button">5個まとめて生成</button>
+</p>
+<p id="statusText">待機中</p>
+
+<h4>user.txt 用設定（任意）</h4>
+<p>
+  ユーザー名: <input id="uName" type="text" value="rai" size="12">
+  パスワード: <input id="uPass" type="text" value="0000" size="12">
+  誕生日: <input id="uBirth" type="text" value="12-27" size="8">
+  <a id="dlUserTxt" href="#" download="user.txt">user.txtをダウンロードする</a>
+</p>
+
+<h4>履歴</h4>
+<textarea id="historyBox" rows="6" cols="46" readonly></textarea>
+</div>
+</div>
+<aside>
+<div class="right-title">アプリ</div>
+<div class="link">
+<ul>
+<a href="app.html">ゲーム</a>
+<br>
+<a href="app.html">OSもどき</a>
+<br>
+<a href="app.html">ソフト</a>
+</ul>
+</div>
+<div class="right-title">リンク</div>
+<div class="link">
+<ul>
+<a href="link.html">相互リンク</a>
+<br>
+<a href="link.html">関連リンク</a>
+</ul>
+</div>
+</aside>
+<footer>© 2026 raisusoft</footer>
+</div>
+
+<script>
+(function () {
+  const UPPER_ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const DIGITS = "0123456789";
+  const UPPER_ALNUM = UPPER_ALPHA + DIGITS;
+  let userUrl = null;
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+  function pick(chars) {
+    return chars[randInt(0, chars.length - 1)];
+  }
+  function randStr(chars, len) {
+    let s = "";
+    for (let i = 0; i < len; i++) s += pick(chars);
+    return s;
+  }
+  function generateKey() {
+    const n123 = String(randInt(59, 432)).padStart(3, "0");
+    const p1 = n123 + randStr(UPPER_ALNUM, 2);
+    const p2 = "AU" + pick("UHJK") + pick("375") + "U";
+    const p3 = randStr(UPPER_ALNUM, 5);
+    const p4 = randStr(UPPER_ALNUM, 2) + "2DE";
+    const p5 = pick(DIGITS) + pick(DIGITS) + pick(UPPER_ALPHA) + pick(DIGITS) + "N";
+    return `${p1}-${p2}-${p3}-${p4}-${p5}`;
+  }
+  function verifyKey(key) {
+    if (typeof key !== "string" || key.length !== 29) return "文字数が29文字ちゃうで";
+    if (key[5] !== "-" || key[11] !== "-" || key[17] !== "-" || key[23] !== "-") return "ハイフン位置がズレてるで";
+    const s123 = key.slice(0, 3);
+    if (!/^[0-9]{3}$/.test(s123)) return "先頭3桁は数字にしてな";
+    const n123 = Number(s123);
+    if (n123 < 59 || n123 > 432) return "先頭3桁は 059〜432 にしてな";
+    if (!/^[0-9A-Z]{2}$/.test(key.slice(3, 5))) return "4〜5文字目は大文字英数字にしてな";
+    if (key.slice(6, 8) !== "AU") return "7〜8文字目は AU やで";
+    if (!["U", "H", "J", "K"].includes(key[8])) return "9文字目は U/H/J/K のどれかやで";
+    if (!["3", "7", "5"].includes(key[9])) return "10文字目は 3/7/5 のどれかやで";
+    if (key[10] !== "U") return "11文字目は U やで";
+    if (key.slice(12, 17).length !== 5) return "3ブロック目は5文字やで";
+    if (!/^[0-9A-Z]{2}$/.test(key.slice(18, 20))) return "19〜20文字目は大文字英数字にしてな";
+    if (key[20] !== "2") return "21文字目は 2 やで";
+    if (key[21, 23] !== "DE" && key.slice(21, 23) !== "DE") return "22〜23文字目は DE やで";
+    if (!/^[0-9]{2}$/.test(key.slice(24, 26))) return "25〜26文字目は数字にしてな";
+    if (!/^[A-Z]$/.test(key[26])) return "27文字目は大文字英字にしてな";
+    if (!/^[0-9]$/.test(key[27])) return "28文字目は数字にしてな";
+    if (key[28] !== "N") return "29文字目は N やで";
+    return null;
+  }
+  function updateUserTxtLink(key) {
+    const u = (document.getElementById("uName").value || "rai").trim();
+    const p = (document.getElementById("uPass").value || "0000").trim();
+    const b = (document.getElementById("uBirth").value || "12-27").trim();
+    const content = [u, p, b, key, "0", "0,150,100"].join("\n") + "\n";
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    if (userUrl) URL.revokeObjectURL(userUrl);
+    userUrl = URL.createObjectURL(blob);
+    document.getElementById("dlUserTxt").href = userUrl;
+  }
+
+  const keyOut = document.getElementById("keyOut");
+  const statusText = document.getElementById("statusText");
+  const historyBox = document.getElementById("historyBox");
+
+  function generateOne() {
+    const key = generateKey();
+    keyOut.value = key;
+    historyBox.value = key + (historyBox.value ? "\n" + historyBox.value : "");
+    updateUserTxtLink(key);
+    const err = verifyKey(key);
+    statusText.textContent = err ? "生成エラー: " + err : "生成OK（検証通過）";
+  }
+
+  document.getElementById("genBtn").addEventListener("click", generateOne);
+  document.getElementById("verifyBtn").addEventListener("click", function () {
+    const err = verifyKey(keyOut.value.trim());
+    statusText.textContent = err ? "検証NG: " + err : "検証OK";
+  });
+  document.getElementById("copyBtn").addEventListener("click", async function () {
+    if (!keyOut.value) return;
+    try {
+      await navigator.clipboard.writeText(keyOut.value);
+      statusText.textContent = "コピーしたで: " + keyOut.value;
+    } catch {
+      statusText.textContent = "コピーできへんかったから手動で選択してな";
+    }
+  });
+  document.getElementById("bulkBtn").addEventListener("click", function () {
+    const keys = [];
+    for (let i = 0; i < 5; i++) keys.push(generateKey());
+    keyOut.value = keys[0];
+    historyBox.value = keys.join("\n") + (historyBox.value ? "\n" + historyBox.value : "");
+    updateUserTxtLink(keys[0]);
+    statusText.textContent = "5個まとめて生成したで";
+  });
+  ["uName", "uPass", "uBirth"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", function () {
+      updateUserTxtLink(keyOut.value);
+    });
+  });
+
+  generateOne();
+})();
+</script>
+</body>
+</html>
