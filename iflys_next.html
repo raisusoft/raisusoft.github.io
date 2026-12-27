@@ -1,216 +1,54 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>iflys next ライセンスキー生成ツール</title>
-  <style>
-    :root {
-      --bg: #121418;
-      --panel: #1d222b;
-      --accent: #005ab4;
-      --accent-hover: #0072e0;
-      --text: #f3f5f8;
-      --muted: #9aa5b4;
-      --ok: #2ecc71;
-      --err: #ff5c5c;
-      --border: #323b4a;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: var(--bg);
-      color: var(--text);
-      font-family: "Segoe UI", "Meiryo", sans-serif;
-      padding: 20px;
-    }
-    .card {
-      width: 100%;
-      max-width: 620px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 24px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-    }
-    h1 { margin: 0 0 6px; font-size: 22px; }
-    p.sub { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
-    .key-box {
-      width: 100%;
-      font-family: Consolas, "Courier New", monospace;
-      font-size: 22px;
-      letter-spacing: 1px;
-      padding: 14px 16px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #0d1014;
-      color: #fff;
-      text-align: center;
-      margin-bottom: 14px;
-    }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
-    button {
-      cursor: pointer;
-      border: 1px solid #ffffff44;
-      background: var(--accent);
-      color: #fff;
-      font-size: 15px;
-      padding: 10px 16px;
-      border-radius: 6px;
-    }
-    button:hover { background: var(--accent-hover); }
-    button.secondary { background: #2c3545; }
-    button.secondary:hover { background: #3b475c; }
-    .status { font-size: 14px; padding: 10px 12px; border-radius: 6px; background: #141820; border: 1px solid var(--border); }
-    .ok { color: var(--ok); }
-    .err { color: var(--err); }
-    .history { margin-top: 16px; }
-    .history h2 { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
-    textarea {
-      width: 100%;
-      height: 110px;
-      background: #0d1014;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px;
-      font-family: Consolas, monospace;
-      font-size: 13px;
-      resize: vertical;
-    }
-  </style>
+<meta charset="UTF-8">
+<title>raisusoft</title>
+  <link rel="icon" type="image/png" href="top.png">
+<meta name="keywords" content="raisusoft,iflys next,OSもどき,ダウンロード">
+<meta name="description" content="raisusoftのOSもどき iflys next のダウンロードページ">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="card">
-    <h1>iflys next ライセンスキー生成</h1>
-    <p class="sub">main.hsp の *verify_license 条件に一致する29文字キーを生成・検証するで</p>
-
-    <input id="keyOutput" class="key-box" type="text" aria-label="生成されたライセンスキー" readonly />
-
-    <div class="row">
-      <button id="genBtn" type="button">新規生成</button>
-      <button id="copyBtn" class="secondary" type="button">コピー</button>
-      <button id="verifyBtn" class="secondary" type="button">検証テスト</button>
-      <button id="bulkBtn" class="secondary" type="button">5個まとめて生成</button>
-    </div>
-
-    <div id="status" class="status">待機中</div>
-
-    <div class="history">
-      <h2>履歴（user.txt の4行目にそのまま貼れる形式）</h2>
-      <textarea id="historyBox" readonly></textarea>
-    </div>
-  </div>
-
-  <script>
-    const UPPER_ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    const DIGITS = "0123456789";
-    const UPPER_ALNUM = UPPER_ALPHA + DIGITS;
-
-    function randInt(min, max) {
-      return Math.floor(Math.random() * (max - min + 1)) + min;
-    }
-    function pick(chars) {
-      return chars[randInt(0, chars.length - 1)];
-    }
-    function randStr(chars, len) {
-      let s = "";
-      for (let i = 0; i < len; i++) s += pick(chars);
-      return s;
-    }
-
-    function generateLicenseKey() {
-      const n123 = String(randInt(59, 432)).padStart(3, "0");
-      const p1 = n123 + randStr(UPPER_ALNUM, 2);
-      const p2 = "AU" + pick("UHJK") + pick("375") + "U";
-      const p3 = randStr(UPPER_ALNUM, 5);
-      const p4 = randStr(UPPER_ALNUM, 2) + "2DE";
-      const p5 = pick(DIGITS) + pick(DIGITS) + pick(UPPER_ALPHA) + pick(DIGITS) + "N";
-      return `${p1}-${p2}-${p3}-${p4}-${p5}`;
-    }
-
-    function verifyLicenseKey(key) {
-      if (typeof key !== "string" || key.length !== 29) return "文字数が29文字ちゃうで";
-      if (key[5] !== "-" || key[11] !== "-" || key[17] !== "-" || key[23] !== "-") return "ハイフン位置がズレてるで";
-
-      const s123 = key.slice(0, 3);
-      if (!/^[0-9]{3}$/.test(s123)) return "先頭3桁は数字にしてな";
-      const n123 = Number(s123);
-      if (n123 < 59 || n123 > 432) return "先頭3桁は 059〜432 の範囲にしてな";
-
-      if (!/^[0-9A-Z]{2}$/.test(key.slice(3, 5))) return "4〜5文字目は大文字英数字にしてな";
-      if (key.slice(6, 8) !== "AU") return "7〜8文字目は AU やで";
-      if (!["U", "H", "J", "K"].includes(key[8])) return "9文字目は U/H/J/K のどれかやで";
-      if (!["3", "7", "5"].includes(key[9])) return "10文字目は 3/7/5 のどれかやで";
-      if (key[10] !== "U") return "11文字目は U やで";
-      if (key.slice(12, 17).length !== 5) return "3ブロック目は5文字やで";
-      if (!/^[0-9A-Z]{2}$/.test(key.slice(18, 20))) return "19〜20文字目は大文字英数字にしてな";
-      if (key[20] !== "2") return "21文字目は 2 やで";
-      if (key.slice(21, 23) !== "DE") return "22〜23文字目は DE やで";
-      if (!/^[0-9]{2}$/.test(key.slice(24, 26))) return "25〜26文字目は数字にしてな";
-      if (!/^[A-Z]$/.test(key[26])) return "27文字目は大文字英字にしてな";
-      if (!/^[0-9]$/.test(key[27])) return "28文字目は数字にしてな";
-      if (key[28] !== "N") return "29文字目は N やで";
-
-      return null;
-    }
-
-    const keyOutput = document.getElementById("keyOutput");
-    const historyBox = document.getElementById("historyBox");
-    const statusEl = document.getElementById("status");
-
-    function setStatus(msg, ok) {
-      statusEl.textContent = msg;
-      statusEl.className = "status " + (ok ? "ok" : "err");
-    }
-
-    function generateOne() {
-      const key = generateLicenseKey();
-      keyOutput.value = key;
-      historyBox.value = key + (historyBox.value ? "\n" + historyBox.value : "");
-      const err = verifyLicenseKey(key);
-      if (!err) {
-        setStatus("生成OK：*verify_license の条件を通過するで", true);
-      } else {
-        setStatus("生成エラー：" + err, false);
-      }
-    }
-
-    document.getElementById("genBtn").addEventListener("click", generateOne);
-
-    document.getElementById("copyBtn").addEventListener("click", async () => {
-      if (!keyOutput.value) return;
-      try {
-        await navigator.clipboard.writeText(keyOutput.value);
-        setStatus("クリップボードにコピーしたで：" + keyOutput.value, true);
-      } catch {
-        keyOutput.select();
-        document.execCommand("copy");
-        setStatus("コピーしたで：" + keyOutput.value, true);
-      }
-    });
-
-    document.getElementById("verifyBtn").addEventListener("click", () => {
-      const err = verifyLicenseKey(keyOutput.value.trim());
-      if (!err) {
-        setStatus("検証OK：有効な形式やで", true);
-      } else {
-        setStatus("検証NG：" + err, false);
-      }
-    });
-
-    document.getElementById("bulkBtn").addEventListener("click", () => {
-      const keys = [];
-      for (let i = 0; i < 5; i++) keys.push(generateLicenseKey());
-      keyOutput.value = keys[0];
-      historyBox.value = keys.join("\n") + (historyBox.value ? "\n" + historyBox.value : "");
-      setStatus("5個まとめて生成したで", true);
-    });
-
-    generateOne();
-  </script>
-</body>
+<div id="outer">
+<header><h1><a href="index.html">raisusoft</a></h1>
+<p>仮想の会社です。プログラミングしています。</p>
+</header>
+<div id="content">
+<div class="inner"><h2>iflys next</h2>
+<p>raisusoftが開発したダークテーマ基調のOSもどき（v2.0）。コマンドライン・通知システム・ダイアログ・設定保存に対応。</p>
+<h4>使用方法</h4>
+<p>zipファイルを展開して「iflys next.exe」を実行するか、<code>main.hsp</code> をコンパイルして使うで。初回起動時は <code>inst_iflys.exe</code> またはキージェネレーターで作った <code>user.txt</code> を同じフォルダに置いてな。</p>
+<h4>画像</h4>
+<img src="https://raw.githubusercontent.com/raisusoft/raisusoft.github.io/main/meta/images/iflys%20next%20v2.0.png" alt="iflys nextの画像">
+<h4>ダウンロード</h4>
+<a href="https://raw.githubusercontent.com/raisusoft/raisusoft.github.io/main/files/iflys/next/iflys%20next%20v2.0.zip" download>
+  iflys next v2.0.zipをダウンロードする
+</a>
+<h4>ライセンスキー</h4>
+<p><a href="key_gen.html">キージェネレーター</a></p>
+</div>
+</div>
+<aside>
+<div class="right-title">アプリ</div>
+<div class="link">
+<ul>
+<a href="app.html">ゲーム</a>
+<br>
+<a href="app.html">OSもどき</a>
+<br>
+<a href="app.html">ソフト</a>
+</ul>
+</div>
+<div class="right-title">リンク</div>
+<div class="link">
+<ul>
+<a href="link.html">相互リンク</a>
+<br>
+<a href="link.html">関連リンク</a>
+</ul>
+</div>
+</aside>
+<footer>© 2026 raisusoft</footer>
+</div></body>
 </html>
